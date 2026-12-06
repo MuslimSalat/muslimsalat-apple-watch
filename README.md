@@ -4,7 +4,34 @@ Follows the shared spec `../SPEC.md`.
 
 ## Status
 
-Design approved on 6 December 2026 (below). Building the app.
+Design approved on 6 December 2026 (below). The app is built; screen checks are partly done.
+
+### Checked and still to do (6 December 2026)
+
+- 52 unit tests passed in the watch simulator; the final build succeeded.
+- Looked at on the 46 mm simulator: welcome, Today, today's list and its end, Friday, last five minutes, Qibla (turning, facing, no compass), Ramadan (Imsak, Iftar, list), adhan.
+- Found, not fixed: for a chosen Kuala Lumpur the place shows as "Wilayah Persekutuan Kuala…", cut off at the top of Today and in the "time is" line.
+- Not yet looked at: the other first-run steps, banners and error states, location search, settings screens, updates, notifications, complications and Smart Stack, 40/42/49 mm sizes.
+- Not yet done: the app is English only (SPEC 4.7 asks it to follow the system language); store screenshots in `store/screenshots/`; adding the watch target to the iOS project (ask the owner first).
+- Needs a real watch: speaker adhan with the wrist down, Silent Mode, compass, one alert for iPhone and watch together, settings from the iPhone.
+
+## Build, test, run
+
+```bash
+make build        # app and widgets for the watch simulator
+make test         # unit tests on the Mac
+make test-watch   # the same tests in the watch simulator
+```
+
+| Folder | Holds |
+|---|---|
+| `Core/` | `SalatCore`: parsing, time zones, alert planning, Ramadan, the day's screen model, caching, updates; tests and fixtures |
+| `Watch/` | The app: model, services (notifications, adhan, location, compass, iPhone link), SwiftUI screens |
+| `Widgets/` | Complications and the Smart Stack card |
+| `Shared/` | Colours and fonts used by both |
+| `store/` | Store text, privacy policy draft, screenshots |
+
+Debug builds take launch arguments that put the app in a chosen state (see `Watch/App/DebugLaunch.swift`), for example `-ms.reset 1 -ms.place London -ms.now 2027-02-19T05:20:00Z`.
 
 ## Design sources
 

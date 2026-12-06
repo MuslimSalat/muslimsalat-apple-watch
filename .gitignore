@@ -3,3 +3,5 @@ build/
 DerivedData/
 xcuserdata/
 __pycache__/
+.build/
+.swiftpm/
