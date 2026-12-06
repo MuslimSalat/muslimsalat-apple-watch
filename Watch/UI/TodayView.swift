@@ -138,7 +138,7 @@ private struct HeroPage: View {
                     .foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.7)
                     .accessibilityLabel(Format.roughly(hero.date.timeIntervalSince(now)))
                 ProgressLine(fraction: hero.progress(now)).padding(.horizontal, Theme.n(12))
-                Label2(footText, 11, Theme.muted, .medium, center: true).lineLimit(1)
+                Label2(footText, 11, Theme.muted, .medium, center: true).lineLimit(1).minimumScaleFactor(0.7)
             }
             Spacer(minLength: 0)
             Whose(mosque: timetable.place.methodName, lines: banners > 1 ? 1 : 2).padding(.horizontal, Theme.n(14))
