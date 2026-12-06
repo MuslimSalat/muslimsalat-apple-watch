@@ -32,6 +32,12 @@ final class ParsingTests: XCTestCase {
         XCTAssertEqual(clock(kl[.maghrib], "Europe/London"), "2027-02-19 11:30")
     }
 
+    func testLongPlaceNamesAreShortenedForTheWatch() {
+        XCTAssertEqual(Fixture.kualaLumpur.place.city, "Wilayah Persekutuan Kuala Lumpur")
+        XCTAssertEqual(Fixture.kualaLumpur.place.shortName, "Kuala Lumpur")
+        XCTAssertEqual(Fixture.london.place.shortName, "London")
+    }
+
     func testSummerTimeChangeKeepsWallClockTimes() {
         // 28 March 2027: London springs forward at 1 am.
         let day = LocalDay(2027, 3, 28)

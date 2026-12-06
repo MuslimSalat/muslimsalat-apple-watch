@@ -65,7 +65,12 @@ public struct PlaceInfo: Equatable, Codable, Sendable {
         for p in [state, country] where !p.isEmpty && p != city && !out.contains(p) { out.append(p) }
         return out.joined(separator: ", ")
     }
-    public var shortName: String { city.isEmpty ? (region.isEmpty ? "Your place" : region) : city }
+    /// The name for a small screen: the city, without a leading "Wilayah Persekutuan" (Malaysian federal territory) that the API puts in front.
+    public var shortName: String {
+        guard !city.isEmpty else { return region.isEmpty ? "Your place" : region }
+        let prefix = "Wilayah Persekutuan "
+        return city.hasPrefix(prefix) && city.count > prefix.count ? String(city.dropFirst(prefix.count)) : city
+    }
 }
 
 public struct Timetable: Equatable, Sendable {

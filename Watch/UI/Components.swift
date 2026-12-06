@@ -11,7 +11,7 @@ struct Label2: View {
         self.text = text; self.size = size; self.color = color; self.weight = weight; self.center = center
     }
     var body: some View {
-        Text(text).font(Theme.ui(size, weight)).foregroundStyle(color)
+        Text(LocalizedStringKey(text)).font(Theme.ui(size, weight)).foregroundStyle(color)
             .multilineTextAlignment(center ? .center : .leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: center ? .infinity : nil)
@@ -42,7 +42,7 @@ struct PillLabel: View {
     var body: some View {
         HStack(spacing: Theme.n(5)) {
             if let icon { Image(systemName: icon).font(Theme.ui(12, .semibold)) }
-            Text(label).font(Theme.ui(13.5, .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+            Text(LocalizedStringKey(label)).font(Theme.ui(13.5, .semibold)).lineLimit(1).minimumScaleFactor(0.75)
         }
         .foregroundStyle(kind.front)
         .frame(maxWidth: .infinity, minHeight: Theme.n(height))
@@ -149,7 +149,7 @@ struct Chip: View {
     var body: some View {
         HStack(spacing: Theme.n(4)) {
             Image(systemName: icon).font(Theme.ui(9, .bold))
-            Text(text).font(Theme.ui(11, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
+            Text(LocalizedStringKey(text)).font(Theme.ui(11, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
         }
         .foregroundStyle(color)
         .padding(.vertical, Theme.n(3)).padding(.horizontal, Theme.n(8))
@@ -185,7 +185,7 @@ struct Message<Buttons: View>: View {
         ScrollView {
             VStack(spacing: Theme.n(6)) {
                 Image(systemName: icon).font(Theme.ui(24)).foregroundStyle(color)
-                Text(title).font(Theme.serif(15.5)).foregroundStyle(Theme.ink).multilineTextAlignment(.center)
+                Text(LocalizedStringKey(title)).font(Theme.serif(15.5)).foregroundStyle(Theme.ink).multilineTextAlignment(.center)
                 Label2(words, 11.5, Theme.muted, center: true)
                 VStack(spacing: Theme.n(4)) { buttons }.padding(.top, Theme.n(4))
             }
@@ -213,7 +213,7 @@ extension View {
     /// A scrolling settings page with its gold title.
     func page(_ title: String) -> some View {
         ScrollView { VStack(spacing: Theme.n(4)) { self }.padding(.horizontal, Theme.n(4)) }
-            .navigationTitle(title)
+            .navigationTitle(LocalizedStringKey(title))
             .navyPage()
     }
 }

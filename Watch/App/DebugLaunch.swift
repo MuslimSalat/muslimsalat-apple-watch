@@ -12,7 +12,12 @@ import SalatCore
 ///   -ms.step location          open first run at this step         -ms.heading 95              pretend compass
 enum DebugLaunch {
     static var defaults: UserDefaults { .standard }
-    static func string(_ key: String) -> String? { defaults.string(forKey: "ms.\(key)") }
+    /// Read from the arguments themselves: UserDefaults would turn a value such as {json} into a dictionary.
+    static func string(_ key: String) -> String? {
+        let args = CommandLine.arguments
+        if let i = args.firstIndex(of: "-ms.\(key)"), i + 1 < args.count { return args[i + 1] }
+        return defaults.string(forKey: "ms.\(key)")
+    }
 
     static var clockOffset: TimeInterval {
         guard let text = string("now"), let date = ISO8601DateFormatter().date(from: text) else { return 0 }

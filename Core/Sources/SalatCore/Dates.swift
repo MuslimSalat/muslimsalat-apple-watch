@@ -55,5 +55,22 @@ public struct HijriDate: Hashable, Codable, Sendable {
     public var isRamadan: Bool { month == 9 }
     public static let monthNames = ["Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Ula", "Jumada al-Akhirah",
                                     "Rajab", "Shaban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"]
-    public var monthName: String { (1...12).contains(month) ? Self.monthNames[month - 1] : "" }
+    /// The month's name in the watch's language where the website has it, English otherwise.
+    public var monthName: String {
+        switch month {
+        case 1: String(localized: "Muharram")
+        case 2: String(localized: "Safar")
+        case 3: String(localized: "Rabi al-Awwal")
+        case 4: String(localized: "Rabi al-Thani")
+        case 5: String(localized: "Jumada al-Ula")
+        case 6: String(localized: "Jumada al-Akhirah")
+        case 7: String(localized: "Rajab")
+        case 8: String(localized: "Shaban")
+        case 9: String(localized: "Ramadan")
+        case 10: String(localized: "Shawwal")
+        case 11: String(localized: "Dhu al-Qadah")
+        case 12: String(localized: "Dhu al-Hijjah")
+        default: ""
+        }
+    }
 }
