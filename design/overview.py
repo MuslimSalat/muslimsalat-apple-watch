@@ -47,7 +47,7 @@ nav = [
     "Settings follow the shared order; every sub-screen has Back.",
 ]
 W = 1280
-H = 1430
+H = 1480
 head = row(Size(0, 0, 0, 0, 1), img("icon", "width: 72px; height: 72px; border-radius: 50%")
            + box("display: flex; flex-direction: column; gap: 4px",
                  f'<h1 style="margin: 0; font-family: {SERIF}; font-size: clamp(30px, 4vw, 44px); font-weight: 600; color: {INK2}">MuslimSalat for Apple Watch</h1>'
