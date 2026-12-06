@@ -163,7 +163,7 @@ def bar(s, frac, color=GOLD, track=CARD2, h=4):
 
 
 def hero(s, name, at, count, frac, foot, label="Next prayer", namesize=21, countsize=35):
-    return (T(s, label, 11, MUTED, 500, "text-align: center")
+    return ((T(s, label, 11, MUTED, 500, "text-align: center") if label else "")
             + row(s, T(s, name, namesize, GOLD, 600, "", SERIF) + T(s, at, 14, INK, 600), 6, "justify-content: center; align-items: baseline; flex-wrap: wrap")
             + T(s, count, countsize, INK, 600, "text-align: center; font-variant-numeric: tabular-nums; line-height: 1.05; letter-spacing: -0.5px", SERIF)
             + box(f"padding: 0 {s.p(12)}", bar(s, frac))

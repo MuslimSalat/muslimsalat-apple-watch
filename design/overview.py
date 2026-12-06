@@ -19,7 +19,7 @@ features = [
     ("Today", ["Next prayer as the hero with a live countdown; today’s list with current, next and past", "Sunrise row; Friday shows Jumu’ah; after Isha counts to tomorrow’s Fajr", "Gregorian and Hijri date; times always in the chosen place’s time zone", "Always-on display state"]),
     ("Alerts", ["Per prayer: Adhan, Chime, Vibrate only, Silent notification, Off, plus “set all”", "Watch default: Vibrate. Pre-prayer reminder 5 to 30 min", "Stop on every adhan alert; any tap stops a playing adhan", "Scheduled days ahead from saved times; background top-up; warning before they run out", "Optional “break through Focus” (Time Sensitive); Silent Mode is always honoured"]),
     ("Ramadan", ["Switches itself on and off; day counter; Hijri adjustment −2 to +2", "Suhoor reminder (off, 15, 30, 45, 60 min) and Imsak alert: never adhan", "Iftar is the Maghrib alert relabelled: one alert, not two"]),
-    ("Place and method", ["Watch’s own location, or search by dictation, Scribble, keyboard; saved places", "Automatic method by country (default) or any of the API’s 67; Asr Standard or Hanafi", "Offline: month files cached, next month fetched early, Ramadan file when near"]),
+    ("Place and method", ["Watch’s own location, or search by dictation, Scribble, keyboard; saved places", "Method and Asr default to “Automatic: my local mosque”; either can be chosen instead", "Today and Settings say whose times these are; moving more than about 5 km fetches the new place’s mosque", "Offline: month files cached, next month fetched early, Ramadan file when near"]),
     ("Qibla", ["Astrolabe dial, turn left or right, haptic when facing", "Bearing and distance where there is no compass or it is unsure"]),
     ("Faces and iPhone", ["Complications: circular, corner, rectangular, inline; Smart Stack card", "Works without an iPhone; takes place and settings from the iPhone app when present"]),
     ("Updates", ["New methods and timetables arrive without an app update: saved times are refetched and alerts reset", "“Update available” once per version; “Please update” never blocks times or alerts; notices shown once"]),
@@ -48,7 +48,7 @@ nav = [
     "Settings follow the shared order; every sub-screen has Back.",
 ]
 W = 1280
-H = 1580
+H = 1630
 head = row(Size(0, 0, 0, 0, 1), img("icon", "width: 72px; height: 72px; border-radius: 50%")
            + box("display: flex; flex-direction: column; gap: 4px",
                  f'<h1 style="margin: 0; font-family: {SERIF}; font-size: clamp(30px, 4vw, 44px); font-weight: 600; color: {INK2}">MuslimSalat for Apple Watch</h1>'

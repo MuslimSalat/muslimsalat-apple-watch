@@ -1,5 +1,14 @@
 # Screens and boards. Executed by gen.py (shares its helpers).
 
+RPM = "Regent’s Park Mosque (London Central Mosque)"
+JAKIM = "JAKIM Malaysia (18° with 2 min ihtiyat)"
+ELM = "East London Mosque (London Unified Prayer Timetable)"
+
+
+def whose(s, mosque, color=MUTED, size=10, align="center", lines=2):
+    return T(s, "Times: " + mosque, size, color, 500, f"text-align: {align}; flex: none; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: {lines}")
+
+
 # ---------------------------------------------------------------- first run
 def f_welcome(s):
     return (top(s) + body(s, col(s,
@@ -31,8 +40,8 @@ def f_sysloc(s):
 
 def f_found(s):
     return (top(s, title(s, "Location")) + body(s, dots(s, 1) + col(s,
-            ic(s, "check", 26, GREEN, 3) + T(s, "London", 22, INK, 600, "", SERIF) + T(s, "UK", 12, MUTED)
-            + T(s, "Found from your location", 11, MUTED), 3, "flex: 1; align-items: center; justify-content: center")
+            ic(s, "check", 20, GREEN, 3) + T(s, "London", 21, INK, 600, "", SERIF) + T(s, "UK", 11, MUTED)
+            + whose(s, RPM, GOLD, 10, lines=3), 2, "flex: 1; align-items: center; justify-content: center")
             + btn(s, "Continue") + btn(s, "Not here? Search", "plain", h=24), 3, pad=14))
 
 
@@ -52,11 +61,11 @@ def f_sysnotif(s):
 
 
 def f_done(s):
-    line = lambda k, v: row(s, T(s, k, 11, MUTED) + T(s, v, 11.5, INK, 600, "margin-left: auto; white-space: nowrap"), 4, f"min-height: {s.p(17)}")
+    line = lambda k, v: row(s, T(s, k, 11, MUTED) + T(s, v, 11.5, INK, 600, "margin-left: auto; white-space: nowrap"), 4, f"min-height: {s.p(16)}")
     return (top(s, title(s, "All set")) + body(s,
-            card(s, line("Place", "London, UK") + line("Method", "Automatic") + line("Asr", "Standard") + line("Alerts", "Vibrate"), CARD, 7)
-            + T(s, "Regent’s Park Mosque", 10.5, MUTED, 400, "text-align: center") + col(s, "", 0, "flex: 1")
-            + btn(s, "Done", h=31) + btn(s, "Change", "grey", h=27), 4, pad=11))
+            card(s, line("Place", "London, UK") + line("Method", "Local mosque") + line("Asr", "Local mosque") + line("Alerts", "Vibrate"), CARD, 5)
+            + whose(s, RPM, GOLD) + col(s, "", 0, "flex: 1")
+            + btn(s, "Done", h=29) + btn(s, "Change", "grey", h=26), 3, pad=11))
 
 
 def f_nonotif(s):
@@ -66,7 +75,7 @@ def f_nonotif(s):
 
 
 grid_board("FirstRun.dc.html", "1 · First run",
-    "Three steps: Welcome, Location, Alerts. Method and Asr stay automatic and are offered as “Change” on the summary. Location denied goes straight to search (board 6). System permission sheets are drawn roughly; the watch draws its own.",
+    "Three steps: Welcome, Location, Alerts. Method and Asr default to your local mosque and are offered as “Change” on the summary. Location denied goes straight to search (board 6). System permission sheets are drawn roughly; the watch draws its own.",
     [("Welcome", "Step 1", f_welcome), ("From iPhone", "Shown instead when the iPhone app has settings", f_phone),
      ("Location", "Step 2", f_location), ("Permission", "System sheet", f_sysloc), ("Found", "Confirms the place", f_found),
      ("Alerts", "Step 3 · Vibrate is the watch default", f_alerts, {"scroll": 0.2}), ("Notifications", "System sheet", f_sysnotif),
@@ -74,10 +83,13 @@ grid_board("FirstRun.dc.html", "1 · First run",
 
 
 # ---------------------------------------------------------------- today
-def home(s, city, name, at, count, frac, foot, extra="", time="1:52", label="Next prayer", namesize=21, loc=True):
+def home(s, city, name, at, count, frac, foot, extra="", time="1:52", label="Next prayer", namesize=21, loc=True, mosque=RPM, countsize=35):
     left = circbtn(s, "compass", "Qibla")
     place = row(s, (ic(s, "arrow", 9, MUTED) if loc else "") + T(s, city, 11, MUTED, 600, "white-space: nowrap"), 3, "justify-content: center; flex: none")
-    return (top(s, left, time) + body(s, place + extra + col(s, hero(s, name, at, count, frac, foot, label, namesize), 4, "flex: 1; justify-content: center"), 3, pad=8))
+    if extra:
+        label, countsize = "", 31
+    return (top(s, left, time) + body(s, place + extra + col(s, hero(s, name, at, count, frac, foot, label, namesize, countsize), 3, "flex: 1; justify-content: center")
+                                      + box(f"padding: 0 {s.p(11)}; flex: none", whose(s, mosque)), 2, pad=8))
 
 
 def t_home(s):
@@ -95,7 +107,7 @@ def t_foot(s):
     return (top(s, title(s, "Today")) + body(s,
             prayer(s, "Isha", "5:33")
             + col(s, T(s, "Sunday 6 December", 11.5, INK, 600, "text-align: center") + T(s, "26 Jumada al-Akhirah 1448", 11, MUTED, 400, "text-align: center")
-                  + T(s, "Regent’s Park Mosque · automatic", 10, MUTED, 400, "text-align: center"), 2, "padding: 3px 0")
+                  + whose(s, RPM), 2, "padding: 3px 0")
             + btn(s, "Qibla 119°", "grey", "compass", 30) + btn(s, "Settings", "grey", "gear", 30), 4))
 
 
@@ -108,11 +120,15 @@ def t_night(s):
 
 
 def t_far(s):
-    return home(s, "Makkah", "Maghrib", "5:38 pm", "0:46:00", 0.69, "Makkah time is 4:52 pm", loc=False)
+    return home(s, "Makkah", "Maghrib", "5:38 pm", "0:46:00", 0.69, "Makkah time is 4:52 pm", loc=False, mosque="Umm Al-Qura University, Makkah")
 
 
 def t_soon(s):
     return home(s, "London", "Maghrib", "3:55 pm", "4:59", 0.96, "Almost time", time="3:50")
+
+
+def t_manual(s):
+    return home(s, "London", "Maghrib", "3:56 pm", "2:04:00", 0.11, "Asr now · since 1:36", mosque=ELM)
 
 
 def t_aod(s):
@@ -122,24 +138,24 @@ def t_aod(s):
 
 
 grid_board("Today.dc.html", "2 · Today",
-    "The app opens here: the next prayer is the hero with a live countdown. Turn the Digital Crown for today’s list. The current prayer is gold, past ones are dimmed, the next one is outlined. Sample: London, Sunday 6 December 2026.",
+    "The app opens here: the next prayer is the hero with a live countdown. Turn the Digital Crown for today’s list. The current prayer is gold, past ones are dimmed, the next one is outlined. The foot of the screen says whose times these are; a very long name is cut short there and shown in full at the end of the list and in Settings. Sample: London, Sunday 6 December 2026.",
     [("Next prayer", "Top-left button opens Qibla", t_home), ("Today’s list", "Icon = how that prayer alerts", t_list, {"scroll": 0.35}),
      ("List end", "Both dates, method, Qibla, Settings", t_foot, {"scroll": 1}), ("Friday", "Dhuhr is Jumu’ah", t_friday),
      ("After Isha", "Counts to tomorrow", t_night), ("Another city", "Times in that city’s own zone", t_far),
-     ("Last 5 minutes", "Countdown in min:sec", t_soon), ("Wrist down", "Always-on: dim, no seconds", t_aod, {"bg": "#000000"})])
+     ("Last 5 minutes", "Countdown in min:sec", t_soon), ("Chosen method", "Names the one you picked", t_manual), ("Wrist down", "Always-on: dim, no seconds", t_aod, {"bg": "#000000"})])
 
 
 # ---------------------------------------------------------------- Ramadan
 def r_day(s):
-    return home(s, "Kuala Lumpur", "Iftar — Maghrib", "7:30 pm", "1:42:00", 0.38, "Asr now", banner(s, "Ramadan 12"), "5:48", "Next", 17)
+    return home(s, "Kuala Lumpur", "Iftar — Maghrib", "7:30 pm", "1:42:00", 0.38, "Asr now", banner(s, "Ramadan 12"), "5:48", "", 16, mosque=JAKIM)
 
 
 def r_pre(s):
-    return home(s, "Kuala Lumpur", "Imsak", "6:08 am", "48:00", 0.55, "Fajr ends suhoor · 6:18", banner(s, "Ramadan 12"), "5:20", "Stop eating soon")
+    return home(s, "Kuala Lumpur", "Imsak", "6:08 am", "48:00", 0.55, "Stop eating soon · Fajr 6:18", banner(s, "Ramadan 12"), "5:20", mosque=JAKIM)
 
 
 def r_after(s):
-    return home(s, "Kuala Lumpur", "Fajr", "6:18 am", "7:00", 0.3, "Imsak passed · Fajr ends suhoor", banner(s, "Ramadan 12"), "6:11", "Suhoor ends at")
+    return home(s, "Kuala Lumpur", "Fajr", "6:18 am", "7:00", 0.3, "Fajr ends suhoor", banner(s, "Ramadan 12"), "6:11", mosque=JAKIM)
 
 
 def r_list1(s):
@@ -365,7 +381,7 @@ def l_loading(s):
 def l_result(s):
     return (top(s, circbtn(s, "back", "Back") + title(s, "Is this it?")) + body(s,
             card(s, T(s, "Springfield", 18, INK, 600, "", SERIF) + T(s, "MO, USA", 12, GOLD, 600)
-                 + T(s, "America/Chicago · ISNA method", 10.5, MUTED), CARD, 9)
+                 + whose(s, "ISNA / Fiqh Council of North America (15°)", MUTED, 10.5, "left"), CARD, 9)
             + col(s, "", 0, "flex: 1") + btn(s, "Use this place") + btn(s, "Search again", "grey", h=29), 4, pad=10))
 
 
@@ -394,8 +410,8 @@ def page(s, name, inner, time="1:52"):
 
 
 def s_root1(s):
-    return page(s, "Settings", item(s, "Location", sub="London · automatic", lead="arrow") + item(s, "Method", sub="Automatic", lead="compass")
-                + item(s, "Asr", sub="Standard", lead="sunrise") + item(s, "Alerts", sub="Vibrate", lead="vibrate") + item(s, "Ramadan", sub="Suhoor 30 min", lead="moon"))
+    return page(s, "Settings", card(s, whose(s, RPM, GOLD, 10.5, lines=3), GOLDSOFT, 6) + item(s, "Location", sub="London · automatic", lead="arrow")
+                + item(s, "Method", sub="My local mosque", lead="compass") + item(s, "Asr", sub="My local mosque", lead="sunrise") + item(s, "Alerts", sub="Vibrate", lead="vibrate"))
 
 
 def s_root2(s):
@@ -404,14 +420,33 @@ def s_root2(s):
 
 
 def s_method(s):
-    return page(s, "Method", item(s, "Automatic", sub="Recommended · for UK", selected=True, trail=None)
+    return page(s, "Method", item(s, "Automatic", sub="My local mosque", selected=True, trail=None) + whose(s, RPM)
                 + item(s, "East London Mosque", sub="Verified", trail=None) + item(s, "Birmingham Central", sub="Verified", trail=None)
-                + item(s, "Didsbury Mosque", sub="Verified · Manchester", trail=None) + item(s, "Egyptian General Authority", trail=None))
+                + item(s, "Egyptian General Authority", trail=None))
+
+
+def s_replace(s):
+    return (top(s, circbtn(s, "x", "Cancel", INK)) + body(s, col(s,
+            T(s, "Use East London Mosque?", 14, INK, 600, "text-align: center", SERIF)
+            + T(s, "It replaces your local mosque’s timetable.", 11, MUTED, 400, "text-align: center"), 5, "flex: 1; justify-content: center")
+            + btn(s, "Keep Automatic", h=31) + btn(s, "Use it", "grey", h=29), 4, pad=12))
+
+
+def s_method_set(s):
+    return page(s, "Method", item(s, "Automatic", sub="My local mosque", trail=None) + item(s, "East London Mosque", sub="Chosen by you", selected=True, trail=None)
+                + T(s, "Replaces your local mosque’s timetable.", 10.5, GOLD, 500, "text-align: center; padding: 2px 4px")
+                + item(s, "Birmingham Central", sub="Verified", trail=None))
 
 
 def s_asr(s):
-    return page(s, "Asr", item(s, "Standard", sub="Shafi’i, Maliki, Hanbali", selected=True, trail=None) + item(s, "Hanafi", sub="Later Asr", trail=None)
-                + T(s, "Today: Standard 1:37, Hanafi 2:08", 11, MUTED, 400, "text-align: center; padding-top: 6px"))
+    return page(s, "Asr", item(s, "Automatic", sub="As my local mosque", selected=True, trail=None) + item(s, "Standard", sub="Shafi’i, Maliki, Hanbali", trail=None)
+                + item(s, "Hanafi", sub="Later Asr", trail=None) + T(s, "Today at your mosque: 1:37", 10.5, MUTED, 400, "text-align: center; padding-top: 4px"))
+
+
+def s_asr_set(s):
+    return page(s, "Asr", item(s, "Automatic", sub="As my local mosque", trail=None) + item(s, "Hanafi", sub="Chosen by you", selected=True, trail=None)
+                + T(s, "Replaces your local mosque’s Asr.", 10.5, GOLD, 500, "text-align: center; padding: 2px 4px")
+                + item(s, "Standard", sub="Shafi’i, Maliki, Hanbali", trail=None))
 
 
 def s_alerts1(s):
@@ -475,8 +510,8 @@ def s_about(s):
 
 grid_board("Settings.dc.html", "7 · Settings",
     "The shared order: Location, Method, Asr, Alerts, Ramadan, Display, General. Theme, adhan volume and launch at login are hidden because the watch cannot offer them; language follows the watch.",
-    [("Settings", "Location: board 6", s_root1, {"scroll": 0}), ("Settings, end", "", s_root2, {"scroll": 1}), ("Method", "67 methods from the API", s_method, {"scroll": 0}),
-     ("Asr", "", s_asr), ("Alerts", "Each prayer on its own", s_alerts1, {"scroll": 0}), ("Alerts, middle", "", s_alerts2, {"scroll": 0.6}),
+    [("Settings", "Location: board 6", s_root1, {"scroll": 0}), ("Settings, end", "", s_root2, {"scroll": 1}), ("Method", "Local mosque by default", s_method, {"scroll": 0}), ("Choosing one", "Short note first", s_replace), ("Method chosen", "Automatic one tap away", s_method_set, {"scroll": 0}),
+     ("Asr", "Local mosque by default", s_asr, {"scroll": 0}), ("Asr chosen", "", s_asr_set, {"scroll": 0}), ("Alerts", "Each prayer on its own", s_alerts1, {"scroll": 0}), ("Alerts, middle", "", s_alerts2, {"scroll": 0.6}),
      ("Alerts, end", "Honest about limits", s_alerts3, {"scroll": 1}), ("One prayer", "Five modes", s_mode, {"scroll": 0}), ("Before prayer", "", s_remind, {"scroll": 0}),
      ("Ramadan", "", s_ramadan, {"scroll": 0}), ("Hijri date", "−2 to +2", s_hijri), ("Display", "", s_display, {"scroll": 0}), ("iPhone", "Companion sync", s_phone, {"scroll": 0}), ("About", "", s_about)])
 
@@ -516,13 +551,17 @@ def x_lastloc(s):
 
 
 def x_zone(s):
-    return home(s, "Dubai", "Isha", "7:03 pm", "0:31:00", 0.62, "Maghrib now", banner(s, "Times updated", "check", GREEN, "#17362A"), "6:32")
+    return home(s, "Dubai", "Isha", "6:51 pm", "0:19:00", 0.76, "Maghrib now", banner(s, "Times updated", "check", GREEN, "#17362A"), "6:32", mosque="IACAD Dubai")
+
+
+def x_moved(s):
+    return home(s, "Manchester", "Asr", "2:04 pm", "0:12:00", 0.9, "Dhuhr now", banner(s, "New place · updated", "check", GREEN, "#17362A"), mosque="Manchester Central Mosque")
 
 
 grid_board("States.dc.html", "8 · Offline, errors and warnings",
     "Alerts are always scheduled from saved times, never fetched at prayer time. A banner on Today says what is wrong and opens the fix.",
     [("First load", "", x_loading), ("Offline", "Saved times in use", x_cached), ("Nothing saved", "", x_nocache), ("Server error", "", x_server),
-     ("Notifications off", "", x_notif), ("Running out", "", x_runout), ("Location off", "", x_lastloc), ("Travelled", "Refetched on a new time zone", x_zone)])
+     ("Notifications off", "", x_notif), ("Running out", "", x_runout), ("Location off", "", x_lastloc), ("New city", "Moved over 5 km: its own mosque", x_moved), ("New time zone", "Times and mosque refetched", x_zone)])
 
 
 # ---------------------------------------------------------------- complications and Smart Stack
@@ -714,7 +753,7 @@ def u_notice(s):
 def u_ramadan(s):
     return (top(s, circbtn(s, "compass", "Qibla"), "5:48") + body(s,
             upd_banner(s, "Please update", "#1A1400", GOLD, icon="warn") + banner(s, "Ramadan 12")
-            + col(s, hero(s, "Iftar — Maghrib", "7:30 pm", "1:42:00", 0.38, "Kuala Lumpur", "Next", 16, 31), 2, "flex: 1; justify-content: center"), 3, pad=8))
+            + col(s, hero(s, "Iftar — Maghrib", "7:30 pm", "1:42:00", 0.38, "Kuala Lumpur", "", 16, 29), 2, "flex: 1; justify-content: center") + box(f"padding: 0 {s.p(11)}; flex: none", whose(s, JAKIM)), 2, pad=8))
 
 
 def u_about(s):
