@@ -281,7 +281,7 @@ final class AppModel {
         let friday = timetable.map { LocalDay(date, in: $0.place.timeZone).isFriday } ?? false
         let ramadan = timetable.map { $0.isRamadan(LocalDay(date, in: $0.place.timeZone), adjust: settings.hijriAdjust) } ?? false
         playing = PlayingAdhan(moment: moment, name: AlertWording.name(moment, friday: friday, ramadan: ramadan), at: date)
-        player.start(length: settings.adhanLength, volume: settings.adhanVolume) { [weak self] in self?.playing = nil }
+        player.start(moment, length: settings.adhanLength, volume: settings.adhanVolume) { [weak self] in self?.playing = nil }
     }
 
     func stopAdhan() {

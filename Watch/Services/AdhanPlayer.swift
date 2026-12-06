@@ -1,13 +1,28 @@
 import AVFoundation
 import SalatCore
 
-/// Plays the bundled adhan. The file opens with about nine seconds of silence, so playback starts after it.
+/// Plays the bundled adhan. Each recording has its own lead-in silence, so playback starts after it.
 @MainActor @Observable
 final class AdhanPlayer {
-    static let start = 9.2
-    static let fullEnd = 210.5
-    /// The opening takbir, up to its natural pause.
-    static let openingEnd = 27.3
+    /// One bundled recording and where in it the call begins and ends.
+    struct Track {
+        let resource: String
+        let start: Double
+        let fullEnd: Double
+        /// The opening takbir, up to its natural pause.
+        let openingEnd: Double
+        /// Whether the words are known for each pause (the Fajr recording's are not marked).
+        let hasWords: Bool
+
+        /// The standard adhan: about nine seconds of silence first.
+        static let standard = Track(resource: "adhan", start: 9.2, fullEnd: 210.5, openingEnd: 27.3, hasWords: true)
+        /// The Fajr adhan, with "as-salatu khayrun min an-nawm". About 1.7 s of lead-in; it plays to the end of the file.
+        static let fajr = Track(resource: "adhan-fajr", start: 1.7, fullEnd: 242.3, openingEnd: 16.4, hasWords: false)
+
+        static func `for`(_ moment: Moment) -> Track { moment == .fajr ? .fajr : .standard }
+    }
+
+    private(set) var track = Track.standard
 
     private(set) var position = 0.0
     private(set) var length = 0.0
@@ -24,18 +39,20 @@ final class AdhanPlayer {
         try? s.setActive(true)
     }
 
-    func start(length choice: AdhanLength, volume: Double, finished: @escaping () -> Void) {
+    func start(_ moment: Moment, length choice: AdhanLength, volume: Double, finished: @escaping () -> Void) {
         stop()
-        guard let url = Bundle.main.url(forResource: "adhan", withExtension: "mp3"), let p = try? AVAudioPlayer(contentsOf: url) else { return }
+        let t = Track.for(moment)
+        guard let url = Bundle.main.url(forResource: t.resource, withExtension: "mp3"), let p = try? AVAudioPlayer(contentsOf: url) else { return }
         session()
-        let end = choice == .full ? Self.fullEnd : Self.openingEnd
+        track = t
+        let end = choice == .full ? t.fullEnd : t.openingEnd
         p.volume = Float(volume)
-        p.currentTime = Self.start
+        p.currentTime = t.start
         p.play()
         player = p
-        length = end - Self.start
+        length = end - t.start
         position = 0
-        offset = Self.start
+        offset = t.start
         self.finished = finished
         timer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.tick(end: end) }
@@ -45,7 +62,7 @@ final class AdhanPlayer {
     private func tick(end: Double) {
         guard let player else { return }
         offset = player.currentTime
-        position = max(0, player.currentTime - Self.start)
+        position = max(0, player.currentTime - track.start)
         if player.currentTime >= end || (!player.isPlaying && position > 1) {
             let done = finished
             stop()
@@ -71,7 +88,8 @@ final class AdhanPlayer {
     }
 
     /// The words being called at this point of the recording, from the pauses in the file.
-    static func words(at second: Double) -> String {
+    func words(at second: Double) -> String {
+        guard track.hasWords else { return "" }
         let marks: [(Double, String)] = [
             (0, "اللَّهُ أَكْبَرُ اللَّهُ أَكْبَرُ"),
             (46.9, "أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ"),

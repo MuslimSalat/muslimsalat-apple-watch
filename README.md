@@ -44,6 +44,8 @@ Debug builds take launch arguments that put the app in a chosen state (see `Watc
 - `UNNotificationSound(named:)` does not compile for watchOS (checked, watchOS 27.2 SDK): a watch alert cannot carry an adhan or chime sound.
 - `imsak` equals `fajr` in most countries (`v5/internal/core/compute.go`, `ImsakMinutes`).
 - `adhan.mp3` starts with about 9 s of silence.
+- Fajr uses its own recording, `Watch/Resources/Audio/adhan-fajr.mp3` (4 min 2 s, with "as-salatu khayrun min an-nawm"); every other prayer uses `adhan.mp3` (SPEC §3). The watch plays it only when the app plays the adhan itself ("Play adhan", or the app on screen): a watch alert cannot carry a sound, so the Fajr alert is still a tap on the wrist. Its start (1.7 s) and the opening-phrase end (16.4 s) are in `AdhanPlayer.Track.fajr`; the Arabic line on the adhan screen is hidden for Fajr because the pauses in this recording are not mapped to words.
+- Provenance of the Fajr recording (this repo only): source abodehq/Athan-MP3, "Athan Al-fajer - Malek chebae.mp3"; no licence stated; the owner confirmed the right to use it on 6 December 2026.
 - No donate button or tips on the watch (SPEC §8); the iPhone app has them.
 - A later re-approval gets a new dated entry under "Approved design"; never overwrite an earlier one.
 
