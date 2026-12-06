@@ -674,4 +674,59 @@ write("Closeups.dc.html", "10 · Complications close up", cw, ch,
           + box("display: flex; flex-wrap: wrap; gap: 24px", "".join(closeups))))
 BOARDS.append(("Closeups.dc.html", "10 · Complications close up", cw, ch))
 
+# ---------------------------------------------------------------- updates and notices (SPEC section 7)
+def upd_banner(s, text, color=INK, bg=CARD2, close=False, icon="update"):
+    x = (f'<button aria-label="Dismiss" style="display: flex; border: 0; padding: 0 0 0 {s.p(3)}; background: transparent">{ic(s, "x", 10, color, 2.6)}</button>') if close else ""
+    return row(s, ic(s, icon, 11, color) + T(s, text, 11, color, 600, "white-space: nowrap") + x, 4,
+               f"justify-content: center; background: {bg}; border-radius: 99px; padding: {s.p(3)} {s.p(8)}; flex: none; align-self: center")
+
+
+def u_avail(s):
+    return home(s, "London", "Maghrib", "3:55 pm", "2:03:12", 0.11, "Asr now · since 1:37", upd_banner(s, "Update available", close=True))
+
+
+def u_sheet(s):
+    return (top(s, circbtn(s, "x", "Close", INK)) + body(s, col(s,
+            T(s, "Update available", 15, INK, 600, "text-align: center", SERIF) + T(s, "Version 1.1.0", 11, GOLD, 600, "text-align: center")
+            + T(s, "Adds a new method for your area.", 11, INK, 400, "text-align: center")
+            + T(s, "Update on your iPhone, or in the App Store here.", 10.5, MUTED, 400, "text-align: center"), 4, "flex: 1; justify-content: center")
+            + btn(s, "Not now", "grey", h=31), 4, pad=13))
+
+
+def u_must(s):
+    return home(s, "London", "Maghrib", "3:55 pm", "2:03:12", 0.11, "Alerts still on", upd_banner(s, "Please update", "#1A1400", GOLD, icon="warn"))
+
+
+def u_must_sheet(s):
+    return (top(s, circbtn(s, "x", "Close", INK)) + body(s, col(s,
+            T(s, "Please update", 16, GOLD, 600, "text-align: center", SERIF)
+            + T(s, "Fixes an alert timing fault.", 11, INK, 400, "text-align: center")
+            + T(s, "Update on your iPhone, or in the App Store here. Times and alerts keep working.", 10.5, MUTED, 400, "text-align: center"), 5, "flex: 1; justify-content: center")
+            + btn(s, "Continue", h=31), 4, pad=13))
+
+
+def u_notice(s):
+    return (top(s, title(s, "Notice")) + body(s,
+            card(s, T(s, "Times for your city now follow the local mosque timetable.", 11.5, INK) + T(s, "muslimsalat.com/news", 10.5, GOLD, 600, "padding-top: 4px"), CARD, 8)
+            + col(s, "", 0, "flex: 1") + btn(s, "OK", h=31), 4, pad=11))
+
+
+def u_ramadan(s):
+    return (top(s, circbtn(s, "compass", "Qibla"), "5:48") + body(s,
+            upd_banner(s, "Please update", "#1A1400", GOLD, icon="warn") + banner(s, "Ramadan 12")
+            + col(s, hero(s, "Iftar — Maghrib", "7:30 pm", "1:42:00", 0.38, "Kuala Lumpur", "Next", 16, 31), 2, "flex: 1; justify-content: center"), 3, pad=8))
+
+
+def u_about(s):
+    return page(s, "About", card(s, row(s, appicon(s, 24) + T(s, "MuslimSalat 1.0.0", 12.5, INK, 600), 6), CARD, 7)
+                + item(s, "Update", sub="1.1.0 is available", lead="update")
+                + card(s, T(s, "Your place or location is sent to muslimsalat.com to get times. No account, no ads, no tracking.", 10.5, MUTED), CARD, 8))
+
+
+grid_board("Updates.dc.html", "11 · Updates and notices",
+    "The watch checks muslimsalat.com at launch and daily. A change to methods or timetables needs no screen: saved times are refetched and alerts reset silently. A newer version shows a dismissible banner once; a version below the minimum asks on every launch but never blocks times or alerts; a notice shows once. Offline, nothing is shown. A warning about alerts (board 8) outranks these banners. Message and notice texts are samples.",
+    [("Update available", "Dismiss with ×, once per version", u_avail), ("Update details", "Tapping the banner", u_sheet),
+     ("Please update", "Every launch, below the minimum", u_must), ("Why", "Never blocks the app", u_must_sheet),
+     ("In Ramadan", "Both banners; city moves down", u_ramadan), ("Notice", "Once per notice", u_notice), ("About", "Stays after dismissing", u_about, {"scroll": 0})])
+
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "overview.py")).read())

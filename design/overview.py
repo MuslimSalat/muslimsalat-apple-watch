@@ -22,6 +22,7 @@ features = [
     ("Place and method", ["Watch’s own location, or search by dictation, Scribble, keyboard; saved places", "Automatic method by country (default) or any of the API’s 67; Asr Standard or Hanafi", "Offline: month files cached, next month fetched early, Ramadan file when near"]),
     ("Qibla", ["Astrolabe dial, turn left or right, haptic when facing", "Bearing and distance where there is no compass or it is unsure"]),
     ("Faces and iPhone", ["Complications: circular, corner, rectangular, inline; Smart Stack card", "Works without an iPhone; takes place and settings from the iPhone app when present"]),
+    ("Updates", ["New methods and timetables arrive without an app update: saved times are refetched and alerts reset", "“Update available” once per version; “Please update” never blocks times or alerts; notices shown once"]),
 ]
 feature_html = box("display: flex; flex-wrap: wrap; gap: 18px 28px",
                    "".join(box("flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 8px", f'<h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #7A5A0C">{n}</h3>' + lst(i)) for n, i in features))
@@ -47,11 +48,11 @@ nav = [
     "Settings follow the shared order; every sub-screen has Back.",
 ]
 W = 1280
-H = 1480
+H = 1580
 head = row(Size(0, 0, 0, 0, 1), img("icon", "width: 72px; height: 72px; border-radius: 50%")
            + box("display: flex; flex-direction: column; gap: 4px",
                  f'<h1 style="margin: 0; font-family: {SERIF}; font-size: clamp(30px, 4vw, 44px); font-weight: 600; color: {INK2}">MuslimSalat for Apple Watch</h1>'
-                 + box(f"font-size: 15px; color: {MUTE2}", "Designs for approval · watchOS 10 and later · 41, 45 and 49 mm · boards 1 to 10 are below")), 14)
+                 + box(f"font-size: 15px; color: {MUTE2}", "Designs for approval · watchOS 10 and later · 41, 45 and 49 mm · boards 1 to 11 are below")), 14)
 main = box(f"max-width: 1280px; margin: 0 auto; box-sizing: border-box; padding: 40px 28px; display: flex; flex-direction: column; gap: 20px; font-family: {UI}",
            head
            + box("display: flex; flex-wrap: wrap; gap: 20px", panel("For you to decide", lst(decisions, "ol"), "1 1 520px") + panel("What a watch cannot do", lst(limits), "1 1 460px"))

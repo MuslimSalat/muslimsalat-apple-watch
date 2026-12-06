@@ -84,6 +84,7 @@ PATHS = {
     "warn": '<path d="M12 4l9 16H3z"/><path d="M12 10v4.500M12 17.300v.2"/>',
     "moon": '<path d="M19 15.500A8.500 8.500 0 0 1 8.500 5 8.500 8.500 0 1 0 19 15.500z" fill="currentColor"/>',
     "sunrise": '<path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 5v5M9.500 7.500L12 5l2.500 2.500"/>',
+    "update": '<path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 20h14"/>',
     "phone": '<rect x="7" y="2.500" width="10" height="19" rx="2.500"/><path d="M11 18.500h2"/>',
     "stop": '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>',
     "play": '<path d="M7 5l12 7-12 7z" fill="currentColor"/>',
