@@ -12,7 +12,7 @@ Design approved on 6 December 2026 (below). The app is built; screen checks are 
 - Looked at on the 46 mm simulator against the approved boards: all first-run steps, Today (hero, list, list end, Friday, last five minutes, Ramadan, another city), adhan, Qibla (turning, facing, no compass), location search, every settings screen, About, and the banners (saved to, alerts off, times updated, update available, please update). 40 and 49 mm: Today, list, Qibla, Settings, Ramadan.
 - Languages: prayer names, Hijri months and about twenty labels come from the website's translations (`tools/make_strings.py` writes `Shared/Localizable.xcstrings`); the rest of the text is English. Arabic and French were looked at in the simulator. In Arabic the Qibla button sits over the clock; check on a real watch.
 - Not looked at: the 42 and 44 mm sizes, notification long look, permission prompts, complications and the Smart Stack (a watch face cannot be driven from the simulator tool).
-- Not done: adding the watch target to the iOS project (ask the owner first; the iOS session must be idle).
+- Added to the iPhone project (6 December 2026, with the owner's OK): `tools/add_to_ios.py` added the watch app and watch widgets targets and an "Embed Watch Content" phase to `apps/ios/MuslimSalat.xcodeproj`; the watch sources stay in this folder. The iPhone scheme builds the watch app and puts it inside `MuslimSalat.app/Watch` (checked with a simulator build, no signing). The change in `apps/ios` is not committed; that repository is the iOS session's.
 - Needs a real watch: speaker adhan with the wrist down, Silent Mode, compass, one alert for iPhone and watch together, settings from the iPhone.
 
 ## Build, test, run
