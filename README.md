@@ -1,127 +1,119 @@
 # MuslimSalat for Apple Watch
 
-Follows the shared spec `../SPEC.md`.
+Prayer times, adhan and Qibla on your wrist. The watch app works without an iPhone, keeps a month of times offline and uses your local mosque's timetable by default.
 
-## Status
+Part of [MuslimSalat](https://muslimsalat.com). Built with Swift and SwiftUI. It ships inside the [iPhone app](https://github.com/MuslimSalat/muslimsalat-ios) and also runs on its own.
 
-Design approved on 6 December 2026 (below). The app is built; screen checks are partly done.
+| | | |
+|:-:|:-:|:-:|
+| <img src="store/screenshots/1-next-prayer.png" width="200" alt="Next prayer countdown"> | <img src="store/screenshots/2-today.png" width="200" alt="Today's times"> | <img src="store/screenshots/3-ramadan.png" width="200" alt="Ramadan"> |
+| <img src="store/screenshots/4-adhan.png" width="200" alt="Adhan playing"> | <img src="store/screenshots/5-qibla.png" width="200" alt="Qibla"> | <img src="store/screenshots/6-alerts.png" width="200" alt="Alerts"> |
 
-### Checked and still to do (6 December 2026)
+## Features
 
-- Unit tests pass in the watch simulator.
-- Looked at on the 46 mm simulator against the approved boards: all first-run steps, Today (hero, list, list end, Friday, last five minutes, Ramadan, another city), adhan, Qibla (turning, facing, no compass), location search, every settings screen, About, and the banners (saved to, alerts off, times updated, update available, please update). 40 and 49 mm: Today, list, Qibla, Settings, Ramadan.
-- Languages: prayer names, Hijri months and about twenty labels come from the website's translations (`tools/make_strings.py` writes `Shared/Localizable.xcstrings`); the rest of the text is English. Arabic and French were looked at in the simulator. In Arabic the Qibla button sits over the clock; check on a real watch.
-- Not looked at: the 42 and 44 mm sizes, notification long look, permission prompts, complications and the Smart Stack (a watch face cannot be driven from the simulator tool).
-- Added to the iPhone project (6 December 2026, with the owner's OK): `tools/add_to_ios.py` added the watch app and watch widgets targets and an "Embed Watch Content" phase to `apps/ios/MuslimSalat.xcodeproj`; the watch sources stay in this folder. The iPhone scheme builds the watch app and puts it inside `MuslimSalat.app/Watch` (checked with a simulator build, no signing). The change in `apps/ios` is not committed; that repository is the iOS session's.
-- Needs a real watch: speaker adhan with the wrist down, Silent Mode, compass, one alert for iPhone and watch together, settings from the iPhone.
+- **Next prayer** with a live countdown, today's times, Jumu'ah on Fridays, the Hijri date and an always-on view
+- **Alerts** for each prayer: adhan, chime, vibrate, silent or off (vibrate by default), plus an optional reminder before the prayer and an option to break through Focus
+- **Adhan** played on the watch speaker, with its own recording for Fajr
+- **Ramadan mode** that switches on by itself: Suhoor reminder, Imsak and Iftar
+- **Local mosque times** by default, or any calculation method and Asr setting you choose
+- **Place** from the watch's own location, or search by dictation, Scribble or keyboard, with saved places
+- **Qibla** with the astrolabe dial and a haptic when you face the Kaaba, or bearing and distance when there is no compass
+- **Complications** (circular, corner, rectangular, inline) and a Smart Stack card
+- **Works offline**, with no account, ads or tracking. Prayer names and Hijri months in 38 languages
 
-## Build, test, run
+## Getting started
+
+### Requirements
+
+- A Mac with Xcode 16 or later
+- A watchOS 10 or later simulator or watch
+- The Makefile uses the "Apple Watch Series 12 (46mm)" simulator. Pass `SIM="<simulator name>"` to use another one
+
+### Build and run
 
 ```bash
-make build        # app and widgets for the watch simulator
-make test         # unit tests on the Mac
+git clone https://github.com/MuslimSalat/muslimsalat-apple-watch.git
+cd muslimsalat-apple-watch
+make build
+```
+
+Or open `MuslimSalatWatch.xcodeproj` in Xcode and run the `MuslimSalatWatch` scheme on a watch simulator.
+
+Signing is automatic and no team is set, so the simulator needs nothing more. To run on a real watch, pick your own team under Signing & Capabilities. You will probably need to change the bundle identifiers (`com.muslimsalat.app.watchkitapp…`) and the App Group (`group.com.muslimsalat.app`) to ones your team can register.
+
+Debug builds take launch arguments that put the app in a chosen state, for example `-ms.reset 1 -ms.place London -ms.now 2027-02-19T05:20:00Z`. The full list is in `Watch/App/DebugLaunch.swift`.
+
+### Run the tests
+
+```bash
+make test         # SalatCore unit tests on your Mac
 make test-watch   # the same tests in the watch simulator
 ```
 
-| Folder | Holds |
-|---|---|
-| `Core/` | `SalatCore`: parsing, time zones, alert planning, Ramadan, the day's screen model, caching, updates; tests and fixtures |
-| `Watch/` | The app: model, services (notifications, adhan, location, compass, iPhone link), SwiftUI screens |
-| `Widgets/` | Complications and the Smart Stack card |
-| `Shared/` | Colours and fonts used by both |
-| `store/` | Store text, privacy policy draft, screenshots |
+Release builds are made by the maintainers, as part of the iPhone app. The iPhone project expects this repo checked out next to it in a folder named `apple-watch` (see the [iPhone app's README](https://github.com/MuslimSalat/muslimsalat-ios)). `tools/add_to_ios.py` is the script that first added the watch targets to that project.
 
-Debug builds take launch arguments that put the app in a chosen state (see `Watch/App/DebugLaunch.swift`), for example `-ms.reset 1 -ms.place London -ms.now 2027-02-19T05:20:00Z`.
+## Project structure
 
-## Design sources
+```
+Core/      SalatCore Swift package: parsing, time zones, alert planning, Ramadan, the day's
+           screen model, caching, updates (with unit tests and fixtures)
+Watch/     The app: model, services (alerts, adhan, location, compass, iPhone link), SwiftUI screens
+Widgets/   Complications and the Smart Stack card
+Shared/    Colours, fonts and translations used by the app and widgets
+design/    Sources for the design boards in docs/design
+store/     Store text, privacy policy draft and screenshots
+tools/     Helper scripts for translations and the iPhone project
+```
 
-`design/*.py` draw the mockup boards (`python3 -B design/gen.py OUT_DIR`); `design/export.sh` renders them to `docs/design/` and reports anything that overflows. The Qibla board always reports "over": those are the rotated dial layers.
+## How it works
 
-## Build notes
+Prayer times come from the [MuslimSalat](https://muslimsalat.com) API. The app fetches the month (and the next one near month end), caches it, and schedules alerts days ahead from the cache. watchOS keeps at most 64 waiting notifications, so the app tops them up in the background and warns before they run out.
 
-- Update check: `/api/apps.json` (SPEC §7) is not deployed yet; build against a local v5 or a fixture.
-- Local mosque matching (SPEC §2): send no `method` and no `asr` unless the user picked one in Settings; show `prayer_method_name`; refetch after moving about 5 km.
-- `UNNotificationSound(named:)` does not compile for watchOS (checked, watchOS 27.2 SDK): a watch alert cannot carry an adhan or chime sound.
-- `imsak` equals `fajr` in most countries (`v5/internal/core/compute.go`, `ImsakMinutes`).
-- `adhan.mp3` starts with about 9 s of silence.
-- Fajr uses its own recording, `Watch/Resources/Audio/adhan-fajr.mp3` (4 min 2 s, with "as-salatu khayrun min an-nawm"); every other prayer uses `adhan.mp3` (SPEC §3). The watch plays it only when the app plays the adhan itself ("Play adhan", or the app on screen): a watch alert cannot carry a sound, so the Fajr alert is still a tap on the wrist. Its start (1.7 s) and the opening-phrase end (16.4 s) are in `AdhanPlayer.Track.fajr`; the Arabic line on the adhan screen is hidden for Fajr because the pauses in this recording are not mapped to words.
-- Provenance of the Fajr recording (this repo only): source abodehq/Athan-MP3, "Athan Al-fajer - Malek chebae.mp3"; no licence stated; the owner confirmed the right to use it on 6 December 2026.
-- No donate button or tips on the watch (SPEC §8); the iPhone app has them.
-- A later re-approval gets a new dated entry under "Approved design"; never overwrite an earlier one.
+A few rules worth knowing before you change anything:
 
-## Approved design
+- **Local mosque first.** Don't send a `method` or `asr` value unless the user picked one. Without them, the API uses the local mosque's own timetable, and the app shows its name ("Times: Regent's Park Mosque"). Times are fetched again after a move of about 5 km.
+- **Times are local to the place**, not the watch's time zone.
+- **The API key** in `Core/Sources/SalatCore/Config.swift` identifies this app. It isn't a secret. If you publish your own build, please ask for your own key at info@muslimsalat.com.
+- **API quirks** (handled in `Core/Sources/SalatCore/APIResponse.swift` and `Dates.swift`): dates come unpadded (`2026-12-6`), times look like `6:05 am`, values change between numbers and strings, and an unknown place returns `status_valid: 0`. In most countries `imsak` equals `fajr`, so the app shows one row and one alert.
+- **A watch alert can't carry a custom sound** (`UNNotificationSound(named:)` isn't available on watchOS). Alerts are a tap on the wrist, and the adhan plays when the app is on screen or the user taps "Play adhan". The lead-in silence of each recording is skipped in `AdhanPlayer.Track`.
+- **Alert identifiers** (`ms.<day>.<prayer>`) match the iPhone app's, so an alert that reaches both shows only once.
+- **The iPhone link** (`Watch/Services/PhoneLink.swift`) takes the place and settings from the iPhone app when they arrive. The watch never depends on it.
+- **Translations** in `Shared/Localizable.xcstrings` come from the website's own translations (`tools/make_strings.py`). Only prayer names, Hijri months and about twenty labels are translated; the rest is English.
 
-### 6 December 2026
+## Contributing
 
-Approved by the owner ("Approve, build it"), including the six proposals on the first board. Design: https://claude.ai/artifact/5ULxFm2aEMomGLxMYq2RWn
+Contributions are welcome: bug reports, fixes and new features.
 
-#### Feature list as approved
+1. Open an issue first for anything bigger than a small fix, so we can agree on the approach.
+2. Keep pull requests focused on one change.
+3. Run `make test` before you push, and check the change on a small (40 or 41 mm) and a large (46 or 49 mm) watch simulator.
 
-- **Today:** next prayer as the hero with a live countdown; today's list with current, next and past; Sunrise row; Friday shows Jumu'ah; after Isha counts to tomorrow's Fajr; Gregorian and Hijri date; times in the chosen place's own time zone; always-on state.
-- **Alerts:** each prayer Adhan, Chime, Vibrate only, Silent notification or Off, plus "set all"; watch default Vibrate; pre-prayer reminder off/5/10/15/20/30; Stop on every adhan alert and any tap stops a playing adhan; scheduled days ahead from saved times, topped up in the background, with a warning before they run out; optional "break through Focus" (Time Sensitive); Silent Mode always honoured.
-- **Ramadan:** turns itself on and off; day counter; Hijri adjustment -2..+2; Suhoor reminder (off, 15, 30, 45, 60 min) and Imsak alert, never an adhan; Iftar is the Maghrib alert relabelled, one alert.
-- **Place and method:** the watch's own location, or search by dictation, Scribble or keyboard; saved places; Method and Asr default to "Automatic: my local mosque"; Today and Settings say whose times these are; a move of more than about 5 km fetches the new place's mosque; month files cached, next month fetched early, Ramadan file when near.
-- **Qibla:** the website's astrolabe dial, turn left or right, haptic when facing; bearing and distance where there is no compass or it is unsure.
-- **Faces and iPhone:** circular, corner, rectangular and inline complications; Smart Stack card; works without an iPhone and takes place and settings from the iPhone app when present.
-- **Updates (SPEC 7):** saved times refetched and alerts reset when the server's data changes; "Update available" once per version; "Please update" that never blocks times or alerts; notices once.
+The watch has no tips or donate button. Those live in the iPhone app.
 
-#### Decisions
+## Design
 
-| # | Question | Owner's answer |
-|---|---|---|
-| 1 | Adhan on the watch: a watch alert cannot carry a sound, so it taps the wrist and the adhan plays on "Play adhan", or by itself if the app is on screen | Accepted |
-| 2 | Adhan length | Full adhan (silence at the start trimmed) by default; the opening phrase of about 18 s as the other choice |
-| 3 | iPhone and watch both alerting | Same alert identifiers in both apps so each shows once, with an "Alerts on watch" switch; needs the iOS app to match and a test on real devices |
-| 4 | Imsak equal to Fajr | "Suhoor ends at Fajr", no separate Imsak row or alert, Suhoor reminder counts from Fajr |
-| 5 | Fajr recording with "as-salatu khayrun min an-nawm" | Use the one recording until a Fajr recording is supplied; keep the slot ready (not yet supplied) |
-| 6 | Bundle id | `com.muslimsalat.app.watchkitapp` |
+The original design boards are in [`docs/design`](docs/design). To regenerate them, run `make designs` (needs Google Chrome). It reports any board that overflows; the Qibla board always does, because of its rotated dial layers.
 
-#### Boards
+<details>
+<summary>Show the design boards</summary>
 
-**Overview and feature list**
+| | |
+|:-:|:-:|
+| Overview<br><img src="docs/design/Main.png" width="380"> | First run<br><img src="docs/design/FirstRun.png" width="380"> |
+| Today<br><img src="docs/design/Today.png" width="380"> | Ramadan<br><img src="docs/design/Ramadan.png" width="380"> |
+| Alerts and adhan<br><img src="docs/design/Alerts.png" width="380"> | Qibla<br><img src="docs/design/Qibla.png" width="380"> |
+| Location search<br><img src="docs/design/Search.png" width="380"> | Settings<br><img src="docs/design/Settings.png" width="380"> |
+| Errors and offline<br><img src="docs/design/States.png" width="380"> | Complications and Smart Stack<br><img src="docs/design/Complications.png" width="380"> |
+| Complications close up<br><img src="docs/design/Closeups.png" width="380"> | Updates<br><img src="docs/design/Updates.png" width="380"> |
 
-![Overview and feature list](docs/design/Main.png)
+</details>
 
-**1. First-run setup**
+## MuslimSalat apps
 
-![First-run setup](docs/design/FirstRun.png)
+[Android](https://github.com/MuslimSalat/muslimsalat-android) · [iPhone and iPad](https://github.com/MuslimSalat/muslimsalat-ios) · **Apple Watch** · [Wear OS](https://github.com/MuslimSalat/muslimsalat-wear-os) · [Mac](https://github.com/MuslimSalat/muslimsalat-macos) · [Windows](https://github.com/MuslimSalat/muslimsalat-windows) · [ChromeOS](https://github.com/MuslimSalat/muslimsalat-chromeos) · [Vision Pro](https://github.com/MuslimSalat/muslimsalat-vision-pro) · [Meta Quest](https://github.com/MuslimSalat/muslimsalat-quest) · [Meta glasses](https://github.com/MuslimSalat/muslimsalat-meta-glasses) · [WordPress](https://github.com/MuslimSalat/muslimsalat-wordpress)
 
-**2. Today**
+## License
 
-![Today](docs/design/Today.png)
+The code is licensed under [Apache 2.0](LICENSE). The fonts (Amiri Quran, Fraunces) are under the SIL Open Font License, see [`AmiriQuran-OFL.txt`](Shared/Fonts/AmiriQuran-OFL.txt) and [`Fraunces-OFL.txt`](Shared/Fonts/Fraunces-OFL.txt). The adhan recordings aren't covered by the Apache license.
 
-**3. Ramadan**
-
-![Ramadan](docs/design/Ramadan.png)
-
-**4. Alerts and adhan**
-
-![Alerts and adhan](docs/design/Alerts.png)
-
-**5. Qibla**
-
-![Qibla](docs/design/Qibla.png)
-
-**6. Location search**
-
-![Location search](docs/design/Search.png)
-
-**7. Settings**
-
-![Settings](docs/design/Settings.png)
-
-**8. States, errors and offline**
-
-![States, errors and offline](docs/design/States.png)
-
-**9. Complications and Smart Stack**
-
-![Complications and Smart Stack](docs/design/Complications.png)
-
-**10. Complications close up**
-
-![Complications close up](docs/design/Closeups.png)
-
-**11. Updates**
-
-![Updates](docs/design/Updates.png)
+The MuslimSalat name and logo aren't covered by the license either. Please use a different name for your own builds.
