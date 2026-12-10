@@ -8,7 +8,8 @@ Sample times: muslimsalat.com API, London and Kuala Lumpur (fetched 6 Dec 2026).
 import json, math, os, re, sys
 
 OUT = sys.argv[1]
-V5 = "/Users/basit/projects/MuslimSalat.com/v5/internal/web/static"
+# The website's static art (not in this repo). Set MS_WEB_STATIC to point elsewhere.
+V5 = os.environ.get("MS_WEB_STATIC", os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "v5", "internal", "web", "static")))
 
 BLOB = {
     "icon": ("/_blob/10f63265e5c46a40eb1b57265e696a18", V5 + "/icon-512.png"),
