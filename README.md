@@ -4,6 +4,8 @@ Prayer times, adhan and Qibla on your wrist. The watch app works without an iPho
 
 Part of [MuslimSalat](https://muslimsalat.com). Built with Swift and SwiftUI. It ships inside the [iPhone app](https://github.com/MuslimSalat/muslimsalat-ios) and also runs on its own.
 
+**[Download on the App Store](https://apps.apple.com/app/id6843680017)**
+
 | | | |
 |:-:|:-:|:-:|
 | <img src="store/screenshots/1-next-prayer.png" width="200" alt="Next prayer countdown"> | <img src="store/screenshots/2-today.png" width="200" alt="Today's times"> | <img src="store/screenshots/3-ramadan.png" width="200" alt="Ramadan"> |
